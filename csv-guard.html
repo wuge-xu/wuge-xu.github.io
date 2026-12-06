@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free Browser CSV Export QA Validator — Catch BOM, Missing Columns &amp; Duplicate IDs</title>
+  <meta name="description" content="100% client-side CSV export QA tool. Instantly detect UTF-8 BOM corruption, missing required columns, duplicate/blank primary keys, and malformed rows without uploading your data." />
+  <link rel="canonical" href="https://wuge-xu.github.io/csv-guard.html" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .tool-shell { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin: 24px 0; }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .controls label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    .controls input[type="text"], .controls input[type="file"] {
+      width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 0.92rem;
+    }
+    textarea.csv-box {
+      width: 100%; min-height: 170px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #090e1c; color: #dbe7ff; resize: vertical;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .result-box {
+      margin-top: 16px; padding: 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: #090e1c; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem;
+      white-space: pre-wrap;
+    }
+    .result-pass { border-color: var(--accent-2); color: #86efac; }
+    .result-fail { border-color: #ef4444; color: #fca5a5; }
+    .privacy-pill {
+      display: inline-block; font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16); color: #86efac; margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">Wuge Xu · Engineering Kits</a>
+      <div class="nav-links">
+        <a href="index.html#toolkits">Pro Toolkits</a>
+        <a href="index.html#services">Hire on Fiverr</a>
+        <a href="csv-guard.html">Live CSV QA Tool</a>
+        <a href="https://github.com/wuge-xu/csv-export-guard" target="_blank" rel="noopener">GitHub CLI</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="padding:36px 0 12px;">
+      <span class="privacy-pill">100% Client-Side · Zero Uploads · Your CSV Never Leaves Your Browser</span>
+      <h1>Live CSV Export QA &amp; Regression Validator</h1>
+      <p>Catch silent UTF-8 BOM corruption, missing required columns, duplicate or blank primary keys, and malformed rows in 1 second — powered by the open-source <a href="https://github.com/wuge-xu/csv-export-guard" target="_blank" rel="noopener">csv-export-guard</a> specification.</p>
+    </section>
+
+    <div class="tool-shell">
+      <div class="controls">
+        <div>
+          <label for="fileInput">Drop or Choose Local CSV File</label>
+          <input id="fileInput" type="file" accept=".csv,text/csv" />
+        </div>
+        <div>
+          <label for="reqCols">Required Columns (comma-separated)</label>
+          <input id="reqCols" type="text" value="order_id,customer_id,amount_usd,currency,exported_at" />
+        </div>
+        <div>
+          <label for="keyCol">Primary Key Column (unique &amp; non-blank)</label>
+          <input id="keyCol" type="text" value="order_id" />
+        </div>
+      </div>
+
+      <label for="csvText" style="display:block;font-size:0.85rem;color:var(--muted);margin-bottom:6px;">Or Paste CSV Content Below:</label>
+      <textarea id="csvText" class="csv-box" spellcheck="false"></textarea>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" onclick="runValidation()">Run QA Check</button>
+        <button class="btn" type="button" onclick="loadBrokenSample()">Load Broken Sample (BOM + Defects)</button>
+        <button class="btn" type="button" onclick="loadCleanSample()">Load Clean Sample</button>
+        <button class="btn" type="button" onclick="downloadJsonReport()">Download JSON Report</button>
+      </div>
+
+      <div id="resultBox" class="result-box">Click "Load Broken Sample" or upload a CSV file to run instant QA diagnostics.</div>
+    </div>
+
+    <div class="cta-box" style="margin-bottom:40px;">
+      <h2 style="margin:0 0 8px;">Automate This in CI/CD or Need Custom Data QA?</h2>
+      <p style="margin:0 0 16px;color:var(--muted);">Get the full zero-dependency CLI, GitHub Actions gate, PowerShell launcher, and commercial QA suites — or hire me directly for custom data verification pipelines.</p>
+      <div class="cta-row" style="justify-content:flex-start;">
+        <a class="btn btn-success" href="https://chatterbox457.gumroad.com/l/yuapxa" target="_blank" rel="noopener">Python Data QA Pro Kit ($19)</a>
+        <a class="btn btn-primary" href="https://chatterbox457.gumroad.com/l/jcahyn" target="_blank" rel="noopener">Complete 4-Kit Bundle ($49 · Save $38)</a>
+        <a class="btn" href="https://www.fiverr.com/s/YLe6roa" target="_blank" rel="noopener">Hire Custom Data QA on Fiverr ($90+)</a>
+        <a class="btn" href="https://ko-fi.com/wugexu" target="_blank" rel="noopener">Support on Ko-fi</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      Built by Wuge Xu (<a href="https://github.com/wuge-xu">@wuge-xu</a>) ·
+      <a href="https://github.com/wuge-xu/csv-export-guard">csv-export-guard CLI</a> ·
+      <a href="https://chatterbox457.gumroad.com">Gumroad</a> ·
+      <a href="https://ko-fi.com/wugexu">Ko-fi</a>
+    </div>
+  </footer>
+
+  <script>
+    let detectedFileBom = false;
+    let lastReport = null;
+
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const buf = new Uint8Array(await f.arrayBuffer());
+      detectedFileBom = buf.length >= 3 && buf[0] === 0xEF && buf[1] === 0xBB && buf[2] === 0xBF;
+      const text = new TextDecoder("utf-8").decode(detectedFileBom ? buf.slice(3) : buf);
+      document.getElementById("csvText").value = text;
+      runValidation();
+    });
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [], cell = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cell += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ",") { row.push(cell); cell = ""; }
+          else if (ch === "\r" && next === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; i++; }
+          else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+          else { cell += ch; }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+      return rows.filter(r => !(r.length === 1 && r[0] === ""));
+    }
+
+    function loadBrokenSample() {
+      detectedFileBom = true;
+      document.getElementById("reqCols").value = "order_id,customer_id,amount_usd,currency,exported_at";
+      document.getElementById("keyCol").value = "order_id";
+      document.getElementById("csvText").value =
+        "order_id,customer_id,amount_usd,exported_at\n" +
+        "ORD-3001,CUST-21,49.00,2026-12-06T11:00:00Z\n" +
+        "ORD-3001,CUST-22,19.00,2026-12-06T11:05:00Z\n" +
+        ",CUST-23,29.00,2026-12-06T11:10:00Z,EXTRA_CELL";
+      runValidation();
+    }
+
+    function loadCleanSample() {
+      detectedFileBom = false;
+      document.getElementById("reqCols").value = "order_id,customer_id,amount_usd,currency,exported_at";
+      document.getElementById("keyCol").value = "order_id";
+      document.getElementById("csvText").value =
+        "order_id,customer_id,amount_usd,currency,exported_at\n" +
+        "ORD-2001,CUST-11,49.00,USD,2026-12-06T10:00:00Z\n" +
+        "ORD-2002,CUST-12,19.00,USD,2026-12-06T10:05:00Z\n" +
+        "ORD-2003,CUST-13,29.00,USD,2026-12-06T10:12:00Z";
+      runValidation();
+    }
+
+    function runValidation() {
+      const raw = document.getElementById("csvText").value;
+      const hasBom = detectedFileBom || raw.startsWith("\uFEFF");
+      const cleanText = raw.startsWith("\uFEFF") ? raw.slice(1) : raw;
+      const rows = parseCsv(cleanText);
+      const issues = [];
+
+      if (!rows.length) {
+        issues.push({ code: "EMPTY_FILE", severity: "ERROR", message: "CSV input is empty.", rows: [] });
+      } else {
+        const header = rows[0];
+        const dataRows = rows.slice(1);
+        if (hasBom) {
+          issues.push({ code: "UTF8_BOM_DETECTED", severity: "ERROR", message: "UTF-8 BOM detected (silently corrupts first column name in strict importers).", rows: [1] });
+        }
+        const reqCols = document.getElementById("reqCols").value.split(",").map(s => s.trim()).filter(Boolean);
+        const missing = reqCols.filter(c => !header.includes(c));
+        if (missing.length) {
+          issues.push({ code: "MISSING_COLUMNS", severity: "ERROR", message: `Missing ${missing.length} required column(s): ${missing.join(", ")}`, rows: [1] });
+        }
+        const malformed = [];
+        dataRows.forEach((r, idx) => { if (r.length !== header.length) malformed.push(idx + 2); });
+        if (malformed.length) {
+          issues.push({ code: "MALFORMED_ROW_WIDTH", severity: "ERROR", message: `${malformed.length} row(s) do not match header width (${header.length} cols).`, rows: malformed.slice(0, 10) });
+        }
+        const keyCol = document.getElementById("keyCol").value.trim();
+        if (keyCol) {
+          const ki = header.indexOf(keyCol);
+          if (ki === -1) {
+            issues.push({ code: "MISSING_KEY_COLUMN", severity: "ERROR", message: `Key column '${keyCol}' not found in header.`, rows: [1] });
+          } else {
+            const seen = new Set(), dups = [], blanks = [];
+            dataRows.forEach((r, idx) => {
+              const v = (r[ki] || "").trim();
+              if (!v) blanks.push(idx + 2);
+              else if (seen.has(v)) dups.push(idx + 2);
+              else seen.add(v);
+            });
+            if (blanks.length) issues.push({ code: "BLANK_KEY", severity: "ERROR", message: `${blanks.length} row(s) have a blank '${keyCol}'.`, rows: blanks.slice(0, 10) });
+            if (dups.length) issues.push({ code: "DUPLICATE_KEY", severity: "ERROR", message: `${dups.length} row(s) have duplicate '${keyCol}' values.`, rows: dups.slice(0, 10) });
+          }
+        }
+        lastReport = { passed: issues.length === 0, exit_code: issues.length === 0 ? 0 : 1, rows: dataRows.length, columns: header, has_utf8_bom: hasBom, issues };
+      }
+
+      const box = document.getElementById("resultBox");
+      if (!lastReport) return;
+      box.className = "result-box " + (lastReport.passed ? "result-pass" : "result-fail");
+      let out = `[${lastReport.passed ? "PASS" : "FAIL"}] rows=${lastReport.rows} | cols=${lastReport.columns.length} | bom=${lastReport.has_utf8_bom} | exit_code=${lastReport.exit_code}\n`;
+      if (lastReport.passed) {
+        out += "All schema, BOM, key uniqueness, and row-width checks passed.";
+      } else {
+        for (const i of lastReport.issues) {
+          out += `  - [${i.severity}] ${i.code}: ${i.message}${i.rows.length ? " (rows: " + JSON.stringify(i.rows) + ")" : ""}\n`;
+        }
+      }
+      box.textContent = out;
+    }
+
+    function downloadJsonReport() {
+      if (!lastReport) { runValidation(); }
+      const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "csv-guard-report.json";
+      a.click();
+    }
+
+    loadBrokenSample();
+  </script>
+</body>
+</html>
