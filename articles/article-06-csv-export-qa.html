@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Why Your Nightly CSV Export Silently Breaks Downstream Imports (and How to Catch It in 10ms with Zero Dependencies) | Wuge Xu Engineering</title>
+  <meta name="description" content="Why Your Nightly CSV Export Silently Breaks Downstream Imports (and How to Catch It in 10ms with Zero Dependencies) — Zero-dependency Python engineering solvers, AI QA verification, and LLM benchmarking toolkits." />
+  <link rel="canonical" href="https://wuge-xu.github.io/articles/article-06-csv-export-qa.html" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="../index.html">Wuge Xu · Engineering Kits</a>
+      <div class="nav-links">
+        <a href="../index.html#toolkits">Pro Toolkits</a>
+        <a href="../index.html#opensource">Open Source</a>
+        <a href="../index.html#articles">Articles</a>
+        <a href="https://chatterbox457.gumroad.com" target="_blank" rel="noopener">Gumroad Store</a>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <article class="prose">
+      <h1>Why Your Nightly CSV Export Silently Breaks Downstream Imports (and How to Catch It in 10ms with Zero Dependencies)</h1>
+<p>Every data engineering team eventually gets paged by a CSV export that &quot;succeeded with exit code 0&quot; yet silently corrupted a downstream CRM, ERP, or analytics load.</p>
+<p>The culprit is almost never a dramatic crash. It is one of five quiet regressions:</p>
+<ul>
+<li><strong>UTF-8 BOM Header Poisoning (<code>\ufeffid</code>)</strong>: Excel or a Windows export job prepends <code>EF BB BF</code> to the file. Your importer looks for column <code>id</code>, finds <code>\ufeffid</code>, and silently drops every record or writes <code>NULL</code> primary keys.</li>
+<li><strong>Missing Required Columns</strong>: An upstream schema tweak renames <code>customer_id</code> to <code>account_id</code>. The export still produces a valid CSV, so file-size checks pass.</li>
+<li><strong>Duplicate or Blank Primary Keys</strong>: A broken SQL <code>LEFT JOIN</code> fans out rows, doubling order totals or violating downstream unique constraints halfway through a batch load.</li>
+<li><strong>Ragged / Malformed Row Widths</strong>: An unescaped newline or stray delimiter shifts columns right on row 4,812.</li>
+<li><strong>Silent Row-Count Collapse</strong>: An upstream filter bug drops an export from 12,000 rows to 180 rows—still non-empty, still valid CSV, still catastrophic.</li>
+</ul>
+<h2>Real Failure Output Before You Even Install Anything</h2>
+<p>Here is what <code>csv-export-guard</code> prints when you point it at a broken export—notice that <strong>no raw cell values or PII are ever printed to CI logs</strong>, only structural counts and line numbers:</p>
+<p>```text</p>
+<p>FAIL | rows=4 | cols=4 | bom=True</p>
+<p>[ERR] UTF-8 BOM detected on header (causes &#x27;\ufeffid&#x27; key mismatch in downstream parsers)</p>
+<p>[ERR] Missing required column(s): [&#x27;email&#x27;]</p>
+<p>[ERR] Duplicate primary key(s) in column &#x27;order_id&#x27;: 1 duplicate occurrence(s) (first at row 4)</p>
+<p>[ERR] Blank primary key(s) in column &#x27;order_id&#x27;: 1 row(s) (first at row 5)</p>
+<p>[ERR] Ragged row width detected: 1 row(s) differ from header column count 4 (first at row 5)</p>
+<p>Exit code: 1</p>
+<p>```</p>
+<h2>Try It Right Now in Your Browser (Zero Uploads, 100% Local)</h2>
+<p>Before installing anything, you can test your own CSV—or click <strong>Load Broken Sample</strong>—in the zero-install browser validator:</p>
+<ul>
+<li><strong>Live Browser Validator</strong>: <a href="https://wuge-xu.github.io/csv-guard.html" target="_blank" rel="noopener noreferrer">https://wuge-xu.github.io/csv-guard.html</a></li>
+</ul>
+<p>Everything runs client-side in your browser tab. No file ever leaves your machine.</p>
+<h2>Drop-In Python 3.10+ CLI &amp; GitHub Action (Zero Dependencies)</h2>
+<p>If you want to gate exports inside CI/CD, cron jobs, or Windows Task Scheduler without pulling in <code>pandas</code>, <code>great-expectations</code>, or 400 MB of wheels, grab the open-source CLI:</p>
+<ul>
+<li><strong>Open-Source Repo</strong>: <a href="https://github.com/wuge-xu/csv-export-guard" target="_blank" rel="noopener noreferrer">https://github.com/wuge-xu/csv-export-guard</a></li>
+</ul>
+<p>```bash</p>
+<p>python -m csv_export_guard \</p>
+<p>--target exports/orders_today.csv \</p>
+<p>--baseline exports/orders_yesterday.csv \</p>
+<p>--required-cols order_id,customer_id,email,amount_usd \</p>
+<p>--primary-key order_id \</p>
+<p>--max-row-drop-pct 15</p>
+<p>```</p>
+<p>Strict 3-state exit codes make it trivial to wire into GitHub Actions, Airflow, or PowerShell:</p>
+<ul>
+<li><code>0</code> — Clean export, safe to load downstream</li>
+<li><code>1</code> — Data regression detected (BOM, schema drift, duplicate/blank PK, ragged rows, or row-count drop)</li>
+<li><code>2</code> — Invalid CLI arguments or unreadable input file</li>
+</ul>
+<h3>GitHub Actions Gate Example</h3>
+<p>```yaml</p>
+<ul>
+<li>name: Guard CSV Export Before Downstream Load</li>
+</ul>
+<p>run: |</p>
+<p>python -m csv_export_guard \</p>
+<p>--target dist/daily_orders.csv \</p>
+<p>--required-cols order_id,customer_id,email,amount_usd \</p>
+<p>--primary-key order_id</p>
+<p>```</p>
+<h2>Production Starter Rules &amp; Custom QA Services</h2>
+<p>If you want pre-built, editable validation configs for <strong>CRM Contacts</strong>, <strong>Order Exports</strong>, and <strong>Database Migration Cutovers</strong> plus Windows PowerShell launchers and CI templates:</p>
+<ul>
+<li><strong>Python Automation &amp; Data QA Pro Starter Kit ($19)</strong>: <a href="https://chatterbox457.gumroad.com/l/yuapxa" target="_blank" rel="noopener noreferrer">https://chatterbox457.gumroad.com/l/yuapxa</a></li>
+<li><strong>Complete AI &amp; Python Engineering Pro Bundle — All 4 Kits ($49, Save $38)</strong>: <a href="https://chatterbox457.gumroad.com/l/jcahyn" target="_blank" rel="noopener noreferrer">https://chatterbox457.gumroad.com/l/jcahyn</a></li>
+<li><strong>Custom Python Data Verification &amp; QA Audit on Fiverr (from $90)</strong>: <a href="https://www.fiverr.com/s/YLe6roa" target="_blank" rel="noopener noreferrer">https://www.fiverr.com/s/YLe6roa</a></li>
+<li><strong>Support Open-Source Maintenance on Ko-fi</strong>: <a href="https://ko-fi.com/wugexu" target="_blank" rel="noopener noreferrer">https://ko-fi.com/wugexu</a></li>
+</ul>
+      <div class="cta-box">
+        <strong>Ready to deploy in production?</strong>
+        <p style="margin:8px 0 14px;color:var(--muted);">Get all 4 verified Python &amp; AI engineering toolkits in one bundle ($49 USD — Save $38) with commercial rights and full pytest suites.</p>
+        <a class="btn btn-success" href="https://gumroad.com/checkout?product=jcahyn&quantity=1" target="_blank" rel="noopener">Get Complete Bundle ($49)</a>
+        <a class="btn" style="margin-left:8px;" href="https://chatterbox457.gumroad.com" target="_blank" rel="noopener">Browse All 5 Kits</a>
+      </div>
+    </article>
+  </main>
+  <footer>
+    <div class="container">
+      &copy; 2026 Wuge Xu · <a href="https://github.com/wuge-xu">GitHub</a> · <a href="https://chatterbox457.gumroad.com">Gumroad</a> · <a href="https://ko-fi.com/wugexu">Ko-fi</a>
+    </div>
+  </footer>
+</body>
+</html>
