@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free AI Git Diff &amp; Patch Risk Auditor (Zero Uploads) | Wuge Xu</title>
+  <meta name="description" content="100% client-side AI git diff and patch risk auditor. Catch hardcoded secrets, dangerous sinks (eval/exec/shell=True), swallowed exceptions, and deleted tests in 1ms with zero uploads." />
+  <link rel="canonical" href="https://wuge-xu.github.io/patch-guard.html" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .tool-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin: 24px 0; }
+    .tool-card textarea {
+      width: 100%; min-height: 200px; background: #0d1117; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .result-box {
+      background: #0d1117; border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; margin-top: 14px; white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem;
+    }
+    .status-pass { border-color: #238636; color: #3fb950; }
+    .status-fail { border-color: #f85149; color: #ff7b72; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: 0.82rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">Wuge Xu · Engineering Kits</a>
+      <div class="nav-links">
+        <a href="csv-guard.html">CSV QA Tool</a>
+        <a href="patch-guard.html">Patch Risk Auditor</a>
+        <a href="index.html#toolkits">Pro Toolkits</a>
+        <a href="index.html#services">Fiverr</a>
+        <a href="https://github.com/wuge-xu/patchpilot" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="padding:36px 0 18px;">
+      <h1>AI Git Diff &amp; Patch Risk Auditor</h1>
+      <p>Paste any unified <code>git diff</code> (or click <strong>Load Risky AI Patch Sample</strong>) to instantly catch hardcoded secrets, unsafe sinks, deleted tests, and silent exception swallowing — <strong>100% client-side, zero uploads</strong>.</p>
+    </section>
+
+    <div class="tool-card">
+      <div class="pill-row">
+        <span class="pill">Hardcoded Secrets &amp; Keys</span>
+        <span class="pill">eval / exec / shell=True / innerHTML</span>
+        <span class="pill">Deleted Tests &amp; .env Edits</span>
+        <span class="pill">Silent except: pass / verify=False</span>
+        <span class="pill">Privacy-Safe JSON Export</span>
+      </div>
+
+      <label for="diffText" style="display:block;margin-bottom:8px;font-weight:600;">Paste Unified Git Diff (<code>git diff</code> output)</label>
+      <textarea id="diffText" placeholder="diff --git a/app.py b/app.py&#10;--- a/app.py&#10;+++ b/app.py&#10;@@ -1,3 +1,5 @@&#10;+ ..."></textarea>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" onclick="runAudit()">Audit Patch Now</button>
+        <button class="btn" type="button" onclick="loadRiskySample()">Load Risky AI Patch Sample</button>
+        <button class="btn" type="button" onclick="loadCleanSample()">Load Clean Patch Sample</button>
+        <button class="btn" type="button" onclick="downloadJsonReport()">Download JSON Report</button>
+      </div>
+
+      <div id="resultBox" class="result-box">Click "Load Risky AI Patch Sample" or paste a git diff to run instant security &amp; regression checks.</div>
+    </div>
+
+    <div class="cta-box" style="margin-bottom:40px;">
+      <h2 style="margin:0 0 8px;">Want Automated Patch Verification Gates in CI/CD?</h2>
+      <p style="margin:0 0 16px;color:var(--muted);">Get the full commercial PatchPilot + ContractLens AI verification kit with CLI gates, rule packs, and pytest suites — or hire me for custom AI agent &amp; verification pipelines.</p>
+      <div class="cta-row" style="justify-content:flex-start;">
+        <a class="btn btn-success" href="https://chatterbox457.gumroad.com/l/lxddv" target="_blank" rel="noopener">AI Audit &amp; PatchPilot Kit ($24)</a>
+        <a class="btn btn-primary" href="https://chatterbox457.gumroad.com/l/jcahyn" target="_blank" rel="noopener">Complete 4-Kit Bundle ($49 · Save $38)</a>
+        <a class="btn" href="https://www.fiverr.com/s/wbDdYj8" target="_blank" rel="noopener">Hire Custom AI Workflows on Fiverr ($75+)</a>
+        <a class="btn" href="https://ko-fi.com/wugexu" target="_blank" rel="noopener">Support on Ko-fi</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      Built by Wuge Xu (<a href="https://github.com/wuge-xu">@wuge-xu</a>) ·
+      <a href="https://github.com/wuge-xu/patchpilot">patchpilot CLI</a> ·
+      <a href="https://chatterbox457.gumroad.com">Gumroad</a> ·
+      <a href="https://ko-fi.com/wugexu">Ko-fi</a>
+    </div>
+  </footer>
+
+  <script>
+    let lastReport = null;
+
+    const RULES = [
+      {
+        id: "HARDCODED_SECRET",
+        severity: "CRITICAL",
+        regex: /(AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|(api_key|secret_key|password|token)\s*[:=]\s*["'][^"']{8,}["'])/i,
+        msg: "Potential hardcoded credential, API token, or private key added in patch."
+      },
+      {
+        id: "COMMAND_INJECTION_SINK",
+        severity: "HIGH",
+        regex: /(subprocess\.\w+\([^)]*shell\s*=\s*True|os\.system\s*\(|child_process\.exec\s*\()/i,
+        msg: "Shell execution sink added (shell=True / os.system / child_process.exec)."
+      },
+      {
+        id: "DYNAMIC_CODE_EXEC",
+        severity: "HIGH",
+        regex: /(\beval\s*\(|\bexec\s*\(|new\s+Function\s*\(|dangerouslySetInnerHTML)/,
+        msg: "Dynamic code execution or raw HTML injection sink added."
+      },
+      {
+        id: "TLS_VERIFICATION_DISABLED",
+        severity: "HIGH",
+        regex: /(verify\s*=\s*False|rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*["']?0)/i,
+        msg: "TLS certificate verification disabled."
+      },
+      {
+        id: "SQL_STRING_INTERPOLATION",
+        severity: "MEDIUM",
+        regex: /(SELECT|INSERT|UPDATE|DELETE)\s+.+(\%s|\+\s*\w+|\$\{[^}]+\}|f["'])/i,
+        msg: "Possible SQL string interpolation instead of parameterized query."
+      },
+      {
+        id: "SILENT_EXCEPTION_SWALLOW",
+        severity: "MEDIUM",
+        regex: /(except(\s+Exception)?\s*:\s*pass\b|catch\s*\([^)]*\)\s*\{\s*\})/,
+        msg: "Silent exception swallowing detected (hides runtime failures)."
+      }
+    ];
+
+    function auditDiff(text) {
+      const lines = text.split(/\r?\n/);
+      let currentFile = "(unknown)";
+      let addedLines = 0;
+      let removedLines = 0;
+      let filesTouched = new Set();
+      let deletedTests = 0;
+      const findings = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const fileMatch = line.match(/^\+\+\+\s+b\/(.+)$/);
+        if (fileMatch) {
+          currentFile = fileMatch[1].trim();
+          filesTouched.add(currentFile);
+          if (/(^|\/)\.env(\.|$)/i.test(currentFile)) {
+            findings.push({
+              rule: "SENSITIVE_ENV_FILE",
+              severity: "CRITICAL",
+              file: currentFile,
+              diff_line: i + 1,
+              message: "Patch modifies an .env file."
+            });
+          }
+          continue;
+        }
+        if (line.startsWith("+") && !line.startsWith("+++")) {
+          addedLines++;
+          const body = line.slice(1);
+          for (const rule of RULES) {
+            if (rule.regex.test(body)) {
+              findings.push({
+                rule: rule.id,
+                severity: rule.severity,
+                file: currentFile,
+                diff_line: i + 1,
+                message: rule.msg
+              });
+            }
+          }
+        } else if (line.startsWith("-") && !line.startsWith("---")) {
+          removedLines++;
+          if (/^\-\s*(def\s+test_|it\s*\(|test\s*\(|assert\b)/.test(line)) {
+            deletedTests++;
+          }
+        }
+      }
+
+      if (deletedTests > 0) {
+        findings.push({
+          rule: "DELETED_TEST_OR_ASSERT",
+          severity: "MEDIUM",
+          file: currentFile,
+          diff_line: 0,
+          message: `${deletedTests} test definition(s) or assertion(s) removed in diff.`
+        });
+      }
+
+      const criticalOrHigh = findings.filter(f => f.severity === "CRITICAL" || f.severity === "HIGH").length;
+      const status = findings.length === 0 ? "PASS" : (criticalOrHigh > 0 ? "FAIL" : "WARN");
+      const exitCode = status === "PASS" ? 0 : 1;
+
+      return {
+        status,
+        exit_code: exitCode,
+        files_touched: Array.from(filesTouched),
+        added_lines: addedLines,
+        removed_lines: removedLines,
+        finding_count: findings.length,
+        findings
+      };
+    }
+
+    function runAudit() {
+      const text = document.getElementById("diffText").value;
+      const box = document.getElementById("resultBox");
+      if (!text.trim()) {
+        box.className = "result-box status-fail";
+        box.textContent = "[ERROR] Please paste a unified git diff or click Load Risky AI Patch Sample.";
+        return;
+      }
+      const report = auditDiff(text);
+      lastReport = report;
+      const header = `[${report.status}] files=${report.files_touched.length} | +${report.added_lines}/-${report.removed_lines} | findings=${report.finding_count} | exit_code=${report.exit_code}`;
+      if (report.findings.length === 0) {
+        box.className = "result-box status-pass";
+        box.textContent = header + "\n  All security & regression gates passed. Safe to merge.";
+      } else {
+        box.className = "result-box status-fail";
+        const details = report.findings.map(
+          f => `  - [${f.severity}] ${f.rule} (${f.file}${f.diff_line ? `:line ${f.diff_line}` : ""}): ${f.message}`
+        );
+        box.textContent = header + "\n" + details.join("\n");
+      }
+    }
+
+    function loadRiskySample() {
+      document.getElementById("diffText").value =
+`diff --git a/server/sync.py b/server/sync.py
+--- a/server/sync.py
++++ b/server/sync.py
+@@ -12,6 +12,11 @@ def run_sync(user_input):
++    api_key = "EXAMPLE_HARDCODED_KEY_DO_NOT_COMMIT"
++    subprocess.run(f"rsync {user_input}", shell=True)
++    requests.get("https://internal.api/sync", verify=False)
++    try:
++        process()
++    except Exception: pass
+diff --git a/tests/test_sync.py b/tests/test_sync.py
+--- a/tests/test_sync.py
++++ b/tests/test_sync.py
+@@ -4,3 +4,1 @@
+-def test_rejects_shell_metacharacters():
+-    assert sanitize("; rm -rf /") is False`;
+      runAudit();
+    }
+
+    function loadCleanSample() {
+      document.getElementById("diffText").value =
+`diff --git a/server/sync.py b/server/sync.py
+--- a/server/sync.py
++++ b/server/sync.py
+@@ -12,3 +12,5 @@ def run_sync(target_path: str):
++    subprocess.run(["rsync", "--", target_path], check=True)
++    return {"status": "ok"}`;
+      runAudit();
+    }
+
+    function downloadJsonReport() {
+      if (!lastReport) runAudit();
+      if (!lastReport) return;
+      const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "patch-guard-report.json";
+      a.click();
+    }
+  </script>
+</body>
+</html>
