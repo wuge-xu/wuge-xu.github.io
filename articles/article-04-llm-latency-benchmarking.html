@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Measuring True LLM Inference Latency: TTFT, TPOT, and P95 Tail Behavior Without Vendor Lock-In | Wuge Xu Engineering</title>
+  <meta name="description" content="Measuring True LLM Inference Latency: TTFT, TPOT, and P95 Tail Behavior Without Vendor Lock-In — Zero-dependency Python engineering solvers, AI QA verification, and LLM benchmarking toolkits." />
+  <link rel="canonical" href="https://wuge-xu.github.io/articles/article-04-llm-latency-benchmarking.html" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="../index.html">Wuge Xu · Engineering Kits</a>
+      <div class="nav-links">
+        <a href="../index.html#toolkits">Pro Toolkits</a>
+        <a href="../index.html#opensource">Open Source</a>
+        <a href="../index.html#articles">Articles</a>
+        <a href="https://chatterbox457.gumroad.com" target="_blank" rel="noopener">Gumroad Store</a>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <article class="prose">
+      <h1>Measuring True LLM Inference Latency: TTFT, TPOT, and P95 Tail Behavior Without Vendor Lock-In</h1>
+<p><em>Published by Wuge Xu (<code>@wuge-xu</code>) — Repos: <a href="https://github.com/wuge-xu/latencylab" target="_blank" rel="noopener noreferrer">https://github.com/wuge-xu/latencylab</a> · <a href="https://github.com/wuge-xu/open-agentic-desk" target="_blank" rel="noopener noreferrer">https://github.com/wuge-xu/open-agentic-desk</a></em></p>
+<h2>Averages Hide Production Latency Failures</h2>
+<p>When benchmarking OpenAI-compatible endpoints or local vLLM/Ollama servers, reporting only mean request duration hides the metrics users actually feel:</p>
+<ul>
+<li><strong>TTFT (Time to First Token)</strong>: Determines perceived responsiveness in streaming chat and IDE copilots.</li>
+<li><strong>TPOT (Time Per Output Token)</strong>: Governs sustained streaming throughput under concurrency.</li>
+<li><strong>P95 / P99 Tail Latency</strong>: Reveals queueing spikes, KV-cache eviction pauses, and rate-limit jitter.</li>
+</ul>
+<h2>Reproducible Benchmarking with LatencyLab + OpenAgentic Desk</h2>
+<p><code>LatencyLab</code> pairs with <code>OpenAgentic Desk</code> to turn ad-hoc curl tests into repeatable engineering benchmarks:</p>
+<ul>
+<li><strong>Controlled Concurrency Sweeps</strong>: Compare 1, 4, 8, and 16 concurrent streams across identical prompt buckets.</li>
+<li><strong>Percentile Breakdown</strong>: Export P50, P90, P95, and P99 distributions alongside error rates and tokens/sec.</li>
+<li><strong>Local Workspace Orchestration</strong>: Run structured multi-step agent tasks and log per-step latency budgets automatically.</li>
+</ul>
+<h2>Get the Packaged Toolkit</h2>
+<ul>
+<li><strong>LLM Latency Benchmark &amp; OpenAgentic Desk Toolkit ($15 USD)</strong>: <a href="https://chatterbox457.gumroad.com/l/zcmez" target="_blank" rel="noopener noreferrer">https://chatterbox457.gumroad.com/l/zcmez</a></li>
+<li><strong>Complete AI &amp; Python Engineering Pro Bundle ($49 USD — Save $38)</strong>: <a href="https://chatterbox457.gumroad.com/l/jcahyn" target="_blank" rel="noopener noreferrer">https://chatterbox457.gumroad.com/l/jcahyn</a></li>
+<li><strong>GitHub Storefront &amp; Docs</strong>: <a href="https://wuge-xu.github.io" target="_blank" rel="noopener noreferrer">https://wuge-xu.github.io</a></li>
+<li><strong>Support on Ko-fi</strong>: <a href="https://ko-fi.com/wugexu" target="_blank" rel="noopener noreferrer">https://ko-fi.com/wugexu</a></li>
+</ul>
+      <div class="cta-box">
+        <strong>Ready to deploy in production?</strong>
+        <p style="margin:8px 0 14px;color:var(--muted);">Get all 4 verified Python &amp; AI engineering toolkits in one bundle ($49 USD — Save $38) with commercial rights and full pytest suites.</p>
+        <a class="btn btn-success" href="https://gumroad.com/checkout?product=jcahyn&quantity=1" target="_blank" rel="noopener">Get Complete Bundle ($49)</a>
+        <a class="btn" style="margin-left:8px;" href="https://chatterbox457.gumroad.com" target="_blank" rel="noopener">Browse All 5 Kits</a>
+      </div>
+    </article>
+  </main>
+  <footer>
+    <div class="container">
+      &copy; 2026 Wuge Xu · <a href="https://github.com/wuge-xu">GitHub</a> · <a href="https://chatterbox457.gumroad.com">Gumroad</a> · <a href="https://ko-fi.com/wugexu">Ko-fi</a>
+    </div>
+  </footer>
+</body>
+</html>

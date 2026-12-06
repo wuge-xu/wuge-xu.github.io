@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How We Cut Engineering AI Agent Context by 99.6% Using Deterministic Python Solvers | Wuge Xu Engineering</title>
+  <meta name="description" content="How We Cut Engineering AI Agent Context by 99.6% Using Deterministic Python Solvers — Zero-dependency Python engineering solvers, AI QA verification, and LLM benchmarking toolkits." />
+  <link rel="canonical" href="https://wuge-xu.github.io/articles/article-01-ple-verifypro-devto.html" />
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="../index.html">Wuge Xu · Engineering Kits</a>
+      <div class="nav-links">
+        <a href="../index.html#toolkits">Pro Toolkits</a>
+        <a href="../index.html#opensource">Open Source</a>
+        <a href="../index.html#articles">Articles</a>
+        <a href="https://chatterbox457.gumroad.com" target="_blank" rel="noopener">Gumroad Store</a>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <article class="prose">
+      <h1>How We Cut Engineering AI Agent Context by 99.6% Using Deterministic Python Solvers</h1>
+<p><em>Published by Wuge Xu (<code>@wuge-xu</code>) — Open-source repo: <a href="https://github.com/wuge-xu/ple-verifypro" target="_blank" rel="noopener noreferrer">https://github.com/wuge-xu/ple-verifypro</a></em></p>
+<h2>The Problem with Pure-LLM Engineering Workflows</h2>
+<p>When LLMs attempt multi-step structural, civil, electrical, or mechanical engineering calculations directly inside the context window, three failure modes dominate:</p>
+<ul>
+<li><strong>Arithmetic drift &amp; unit-conversion hallucinations</strong> across chained formulas (kN vs N, mm vs m, MPa vs Pa).</li>
+<li><strong>Context bloat</strong> from pasting raw tables, spreadsheets, and multi-page specs into prompts.</li>
+<li><strong>Silent spreadsheet formula errors</strong> (<code>#REF!</code>, <code>#DIV/0!</code>, <code>#VALUE!</code>) in generated XLSX deliverables.</li>
+</ul>
+<h2>Our 4-Stage Architecture (<code>PLE-VerifyPro</code>)</h2>
+<p>Instead of asking a language model to do raw floating-point engineering math, we split execution into four deterministic stages:</p>
+<ul>
+<li><strong>Structured Parameter Extraction</strong> — Compress raw specifications into typed JSON parameters (achieving <strong>99.62% context compression</strong> with <strong>100% parameter retention</strong> on our 16-task offline suite).</li>
+<li><strong>Deterministic Python Solver Dispatch</strong> — Route calculations to 14 verified Python solvers covering Structural (beams, columns, reinforced concrete), Civil (hydraulics, geotech), Electrical (power flow, short-circuit, protection), and Mechanical (HVAC, fatigue, thermal/control).</li>
+<li><strong>Engineering Guard &amp; Boundary Verification</strong> — Cross-check dimensional consistency, safety factors, and tool-call boundaries automatically.</li>
+<li><strong>XLSX XML Formula-Error Audit</strong> — Inspect generated workbook XML to catch <code>#REF!</code>, <code>#NAME?</code>, and <code>#DIV/0!</code> before delivery.</li>
+</ul>
+<h2>Benchmark Results (16-Task Offline Suite)</h2>
+<table><thead><tr><th>System</th><th>Mean Score</th><th>Context Compression</th><th>Unit Tests</th></tr></thead><tbody>
+<tr><td>Naive LLM Baseline</td><td>0.439</td><td>0%</td><td>—</td></tr>
+<tr><td>Plan-Verify Baseline</td><td>0.716</td><td>62%</td><td>—</td></tr>
+<tr><td><strong>PLE-VerifyPro v2</strong></td><td><strong>0.947</strong></td><td><strong>99.62%</strong></td><td><strong>26/26 Passed</strong></td></tr>
+</tbody></table>
+<h2>Try It Locally (Zero Paid APIs)</h2>
+<ul>
+<li>Open-source GitHub repository: <a href="https://github.com/wuge-xu/ple-verifypro" target="_blank" rel="noopener noreferrer">https://github.com/wuge-xu/ple-verifypro</a></li>
+<li>Complete packaged ZIP suite + CLI + benchmark figures (Commercial Use): <a href="https://chatterbox457.gumroad.com/l/nszjie" target="_blank" rel="noopener noreferrer">https://chatterbox457.gumroad.com/l/nszjie</a></li>
+<li>Python Automation &amp; Data QA Starter Kit: <a href="https://chatterbox457.gumroad.com/l/yuapxa" target="_blank" rel="noopener noreferrer">https://chatterbox457.gumroad.com/l/yuapxa</a></li>
+<li>Support future open-source engineering tools: <a href="https://ko-fi.com/wugexu" target="_blank" rel="noopener noreferrer">https://ko-fi.com/wugexu</a></li>
+</ul>
+      <div class="cta-box">
+        <strong>Ready to deploy in production?</strong>
+        <p style="margin:8px 0 14px;color:var(--muted);">Get all 4 verified Python &amp; AI engineering toolkits in one bundle ($49 USD — Save $38) with commercial rights and full pytest suites.</p>
+        <a class="btn btn-success" href="https://gumroad.com/checkout?product=jcahyn&quantity=1" target="_blank" rel="noopener">Get Complete Bundle ($49)</a>
+        <a class="btn" style="margin-left:8px;" href="https://chatterbox457.gumroad.com" target="_blank" rel="noopener">Browse All 5 Kits</a>
+      </div>
+    </article>
+  </main>
+  <footer>
+    <div class="container">
+      &copy; 2026 Wuge Xu · <a href="https://github.com/wuge-xu">GitHub</a> · <a href="https://chatterbox457.gumroad.com">Gumroad</a> · <a href="https://ko-fi.com/wugexu">Ko-fi</a>
+    </div>
+  </footer>
+</body>
+</html>
