@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free Engineering Beam, 3-Phase Power &amp; Reynolds Calculator | Wuge Xu</title>
+  <meta name="description" content="100% client-side deterministic engineering verification calculator: simply supported beam bending stress &amp; deflection, 3-phase power, pipe Reynolds number, and safety-factor gate." />
+  <link rel="canonical" href="https://wuge-xu.github.io/beam-calc.html" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .tool-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin: 24px 0; }
+    .tool-card input, .tool-card select {
+      width: 100%; background: #0d1117; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem;
+    }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 14px 0; }
+    .field-grid label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .result-box {
+      background: #0d1117; border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; margin-top: 14px; white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem;
+    }
+    .status-pass { border-color: #238636; color: #3fb950; }
+    .status-fail { border-color: #f85149; color: #ff7b72; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: 0.82rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">Wuge Xu · Engineering Kits</a>
+      <div class="nav-links">
+        <a href="index.html#tools">All 5 Free Tools</a>
+        <a href="index.html#toolkits">Pro Toolkits</a>
+        <a href="index.html#services">Fiverr</a>
+        <a href="https://github.com/wuge-xu/ple-verifypro" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="padding:36px 0 18px;">
+      <h1>Deterministic Engineering Verification Calculator</h1>
+      <p>Verify simply supported beam bending stress, L/360 deflection limits, safety factor, 3-phase power, and pipe Reynolds flow regime — <strong>100% client-side, deterministic, zero uploads</strong>.</p>
+    </section>
+
+    <div class="tool-card">
+      <div class="pill-row">
+        <span class="pill">Structural Beam M_max &amp; Deflection</span>
+        <span class="pill">L/360 Serviceability Gate</span>
+        <span class="pill">Safety Factor Check</span>
+        <span class="pill">3-Phase Electrical Power</span>
+        <span class="pill">Pipe Flow Reynolds Number</span>
+      </div>
+
+      <h3 style="margin:0 0 8px;">1. Simply Supported Beam (Uniform Load w)</h3>
+      <div class="field-grid">
+        <div><label for="spanL">Span L (m)</label><input id="spanL" type="number" step="0.1" value="6.0" /></div>
+        <div><label for="loadW">Uniform Load w (kN/m)</label><input id="loadW" type="number" step="0.5" value="18.0" /></div>
+        <div><label for="modE">Young's Modulus E (GPa)</label><input id="modE" type="number" step="1" value="200" /></div>
+        <div><label for="inertiaI">Moment of Inertia I (cm^4)</label><input id="inertiaI" type="number" step="100" value="8360" /></div>
+        <div><label for="secModS">Section Modulus S (cm^3)</label><input id="secModS" type="number" step="10" value="557" /></div>
+        <div><label for="yieldFy">Yield Strength Fy (MPa)</label><input id="yieldFy" type="number" step="5" value="250" /></div>
+      </div>
+
+      <h3 style="margin:18px 0 8px;">2. 3-Phase Electrical &amp; Pipe Flow Quick Checks</h3>
+      <div class="field-grid">
+        <div><label for="vLine">Line Voltage V_L (V)</label><input id="vLine" type="number" value="400" /></div>
+        <div><label for="iLine">Line Current I_L (A)</label><input id="iLine" type="number" value="32" /></div>
+        <div><label for="pf">Power Factor (cos φ)</label><input id="pf" type="number" step="0.01" value="0.88" /></div>
+        <div><label for="vel">Fluid Velocity v (m/s)</label><input id="vel" type="number" step="0.1" value="1.8" /></div>
+        <div><label for="diam">Pipe Diameter D (mm)</label><input id="diam" type="number" step="1" value="50" /></div>
+        <div><label for="nu">Kinematic Viscosity ν (mm^2/s)</label><input id="nu" type="number" step="0.01" value="1.0" /></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" onclick="runVerify()">Run Engineering Verification</button>
+        <button class="btn" type="button" onclick="loadFailSample()">Load Overstressed Beam Sample</button>
+        <button class="btn" type="button" onclick="loadPassSample()">Load Passing Design Sample</button>
+        <button class="btn" type="button" onclick="downloadJsonReport()">Download JSON Report</button>
+      </div>
+
+      <div id="resultBox" class="result-box">Click "Run Engineering Verification" or load a sample to compute deterministic engineering margins.</div>
+    </div>
+
+    <div class="cta-box" style="margin-bottom:40px;">
+      <h2 style="margin:0 0 8px;">Need All 14 Python Solvers + XLSX Formula Auditor?</h2>
+      <p style="margin:0 0 16px;color:var(--muted);">Get PLE-VerifyPro (Structural, Civil, Electrical, Mechanical Python solver suite, XLSX formula-error auditor, 26/26 pytest passing) — or hire me for custom Python engineering automation.</p>
+      <div class="cta-row" style="justify-content:flex-start;">
+        <a class="btn btn-success" href="https://chatterbox457.gumroad.com/l/nszjie" target="_blank" rel="noopener">PLE-VerifyPro 4-Discipline Suite ($29)</a>
+        <a class="btn btn-primary" href="https://chatterbox457.gumroad.com/l/jcahyn" target="_blank" rel="noopener">Complete 4-Kit Bundle ($49 · Save $38)</a>
+        <a class="btn" href="https://www.fiverr.com/s/yedxPre" target="_blank" rel="noopener">Hire Custom Python Scripts on Fiverr ($45+)</a>
+        <a class="btn" href="https://ko-fi.com/wugexu" target="_blank" rel="noopener">Support on Ko-fi</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      Built by Wuge Xu (<a href="https://github.com/wuge-xu">@wuge-xu</a>) ·
+      <a href="https://github.com/wuge-xu/ple-verifypro">ple-verifypro CLI</a> ·
+      <a href="https://chatterbox457.gumroad.com">Gumroad</a> ·
+      <a href="https://ko-fi.com/wugexu">Ko-fi</a>
+    </div>
+  </footer>
+
+  <script>
+    let lastReport = null;
+
+    function runVerify() {
+      const L = Number(document.getElementById("spanL").value);
+      const w = Number(document.getElementById("loadW").value);
+      const E_gpa = Number(document.getElementById("modE").value);
+      const I_cm4 = Number(document.getElementById("inertiaI").value);
+      const S_cm3 = Number(document.getElementById("secModS").value);
+      const Fy = Number(document.getElementById("yieldFy").value);
+
+      const vLine = Number(document.getElementById("vLine").value);
+      const iLine = Number(document.getElementById("iLine").value);
+      const pf = Number(document.getElementById("pf").value);
+      const vel = Number(document.getElementById("vel").value);
+      const diam_mm = Number(document.getElementById("diam").value);
+      const nu_mm2s = Number(document.getElementById("nu").value);
+
+      const box = document.getElementById("resultBox");
+      if ([L, w, E_gpa, I_cm4, S_cm3, Fy, vLine, iLine, pf, vel, diam_mm, nu_mm2s].some(v => !Number.isFinite(v) || v <= 0)) {
+        box.className = "result-box status-fail";
+        box.textContent = "[ERROR] All inputs must be positive numbers.";
+        return;
+      }
+
+      // Structural: M_max = w L^2 / 8 (kN*m)
+      const mMax_kNm = (w * L * L) / 8.0;
+      const sigma_MPa = (mMax_kNm * 1e6) / (S_cm3 * 1e3); // N*mm / mm^3 = MPa
+      const sf = Fy / sigma_MPa;
+      // Deflection: delta = 5 w L^4 / (384 E I)
+      const w_N_m = w * 1000.0;
+      const E_Pa = E_gpa * 1e9;
+      const I_m4 = I_cm4 * 1e-8;
+      const delta_mm = ((5.0 * w_N_m * Math.pow(L, 4)) / (384.0 * E_Pa * I_m4)) * 1000.0;
+      const limit_L360_mm = (L * 1000.0) / 360.0;
+
+      // Electrical: P = sqrt(3) * V_L * I_L * pf (kW)
+      const p_kW = (Math.sqrt(3) * vLine * iLine * pf) / 1000.0;
+      const s_kVA = (Math.sqrt(3) * vLine * iLine) / 1000.0;
+
+      // Fluid: Re = (v * D) / nu
+      const Re = (vel * (diam_mm / 1000.0)) / (nu_mm2s * 1e-6);
+      const regime = Re < 2300 ? "LAMINAR" : (Re <= 4000 ? "TRANSITIONAL" : "TURBULENT");
+
+      const checks = [];
+      if (sf < 1.5) checks.push(`Bending Safety Factor ${sf.toFixed(2)} < 1.50 (sigma=${sigma_MPa.toFixed(1)} MPa vs Fy=${Fy} MPa)`);
+      if (delta_mm > limit_L360_mm) checks.push(`Deflection ${delta_mm.toFixed(2)} mm exceeds L/360 limit (${limit_L360_mm.toFixed(2)} mm)`);
+
+      const pass = checks.length === 0;
+      const report = {
+        status: pass ? "PASS" : "FAIL",
+        exit_code: pass ? 0 : 1,
+        structural: {
+          max_moment_kNm: +mMax_kNm.toFixed(2),
+          bending_stress_MPa: +sigma_MPa.toFixed(2),
+          safety_factor: +sf.toFixed(2),
+          deflection_mm: +delta_mm.toFixed(2),
+          limit_L360_mm: +limit_L360_mm.toFixed(2)
+        },
+        electrical: {
+          active_power_kW: +p_kW.toFixed(2),
+          apparent_power_kVA: +s_kVA.toFixed(2)
+        },
+        fluid: {
+          reynolds_number: Math.round(Re),
+          regime
+        },
+        failures: checks
+      };
+      lastReport = report;
+
+      box.className = "result-box " + (pass ? "status-pass" : "status-fail");
+      let out = `[${report.status}] Structural: M_max=${mMax_kNm.toFixed(2)} kN·m | σ=${sigma_MPa.toFixed(1)} MPa | SF=${sf.toFixed(2)} | δ=${delta_mm.toFixed(2)} mm (L/360=${limit_L360_mm.toFixed(2)} mm)\n`;
+      out += `  Electrical (3-Phase): P=${p_kW.toFixed(2)} kW | S=${s_kVA.toFixed(2)} kVA\n`;
+      out += `  Fluid Mechanics: Re=${Math.round(Re).toLocaleString()} (${regime})`;
+      if (!pass) {
+        out += "\n  [FAILURES]\n" + checks.map(c => "   - " + c).join("\n");
+      }
+      box.textContent = out;
+    }
+
+    function loadFailSample() {
+      document.getElementById("spanL").value = "7.5";
+      document.getElementById("loadW").value = "28.0";
+      document.getElementById("inertiaI").value = "4200";
+      document.getElementById("secModS").value = "320";
+      runVerify();
+    }
+
+    function loadPassSample() {
+      document.getElementById("spanL").value = "6.0";
+      document.getElementById("loadW").value = "18.0";
+      document.getElementById("inertiaI").value = "8360";
+      document.getElementById("secModS").value = "557";
+      runVerify();
+    }
+
+    function downloadJsonReport() {
+      if (!lastReport) runVerify();
+      if (!lastReport) return;
+      const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "engineering-verify-report.json";
+      a.click();
+    }
+  </script>
+</body>
+</html>
