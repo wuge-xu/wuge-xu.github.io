@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free Contract Clause Risk Auditor (Zero Uploads) | Wuge Xu</title>
+  <meta name="description" content="100% client-side SaaS and freelance contract risk auditor. Catch uncapped liability, auto-renewal lock-ins, IP overreach, one-sided indemnity, and Net-60+ payment traps in 1ms with zero uploads." />
+  <link rel="canonical" href="https://wuge-xu.github.io/contract-guard.html" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .tool-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin: 24px 0; }
+    .tool-card textarea {
+      width: 100%; min-height: 200px; background: #0d1117; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+    .result-box {
+      background: #0d1117; border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; margin-top: 14px; white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem;
+    }
+    .status-pass { border-color: #238636; color: #3fb950; }
+    .status-fail { border-color: #f85149; color: #ff7b72; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; font-size: 0.82rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">Wuge Xu · Engineering Kits</a>
+      <div class="nav-links">
+        <a href="csv-guard.html">CSV QA Tool</a>
+        <a href="patch-guard.html">Patch Auditor</a>
+        <a href="contract-guard.html">Contract Auditor</a>
+        <a href="index.html#toolkits">Pro Toolkits</a>
+        <a href="https://github.com/wuge-xu/contractlens-ai" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="padding:36px 0 18px;">
+      <h1>Deterministic Contract Clause Risk Auditor</h1>
+      <p>Paste any NDA, MSA, SaaS, or freelance agreement excerpt (or click <strong>Load Risky Contract Sample</strong>) to flag uncapped liability, IP overreach, auto-renewal lock-ins, and payment traps — <strong>100% client-side, zero uploads</strong>.</p>
+    </section>
+
+    <div class="tool-card">
+      <div class="pill-row">
+        <span class="pill">Uncapped Liability</span>
+        <span class="pill">Pre-Existing IP Overreach</span>
+        <span class="pill">Silent Auto-Renewal</span>
+        <span class="pill">One-Sided Indemnity</span>
+        <span class="pill">Net-60/90+ Payment Traps</span>
+      </div>
+
+      <label for="contractText" style="display:block;margin-bottom:8px;font-weight:600;">Paste Contract / MSA / NDA Clauses (Never leaves your browser)</label>
+      <textarea id="contractText" placeholder="Paste contract clauses here..."></textarea>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" type="button" onclick="runAudit()">Audit Clauses Now</button>
+        <button class="btn" type="button" onclick="loadRiskySample()">Load Risky Contract Sample</button>
+        <button class="btn" type="button" onclick="loadCleanSample()">Load Balanced Sample</button>
+        <button class="btn" type="button" onclick="downloadJsonReport()">Download JSON Report</button>
+      </div>
+
+      <div id="resultBox" class="result-box">Click "Load Risky Contract Sample" or paste agreement text to run instant deterministic risk checks.</div>
+    </div>
+
+    <div class="cta-box" style="margin-bottom:40px;">
+      <h2 style="margin:0 0 8px;">Need Batch Contract Auditing or Custom AI Extraction?</h2>
+      <p style="margin:0 0 16px;color:var(--muted);">Get the full commercial ContractLens AI + PatchPilot verification toolkit with CLI batch processing, structured JSON evidence reports, and pytest suites — or hire me for custom document workflows.</p>
+      <div class="cta-row" style="justify-content:flex-start;">
+        <a class="btn btn-success" href="https://chatterbox457.gumroad.com/l/lxddv" target="_blank" rel="noopener">AI Contract Audit &amp; PatchPilot Kit ($24)</a>
+        <a class="btn btn-primary" href="https://chatterbox457.gumroad.com/l/jcahyn" target="_blank" rel="noopener">Complete 4-Kit Bundle ($49 · Save $38)</a>
+        <a class="btn" href="https://www.fiverr.com/s/wbDdYj8" target="_blank" rel="noopener">Hire Custom AI Workflows on Fiverr ($75+)</a>
+        <a class="btn" href="https://ko-fi.com/wugexu" target="_blank" rel="noopener">Support on Ko-fi</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      Built by Wuge Xu (<a href="https://github.com/wuge-xu">@wuge-xu</a>) ·
+      <a href="https://github.com/wuge-xu/contractlens-ai">contractlens-ai CLI</a> ·
+      <a href="https://chatterbox457.gumroad.com">Gumroad</a> ·
+      <a href="https://ko-fi.com/wugexu">Ko-fi</a>
+    </div>
+  </footer>
+
+  <script>
+    let lastReport = null;
+
+    const RULES = [
+      {
+        id: "UNCAPPED_LIABILITY",
+        severity: "CRITICAL",
+        regex: /(unlimited\s+liability|without\s+(any\s+)?cap|no\s+limit(ation)?\s+of\s+liability|liable\s+for\s+all\s+indirect,\s+incidental,\s+(and\s+)?consequential)/i,
+        remediation: "Negotiate a mutual liability cap (typically 12 months of fees paid) and exclude consequential damages."
+      },
+      {
+        id: "PRE_EXISTING_IP_OVERREACH",
+        severity: "CRITICAL",
+        regex: /(assigns?\s+all\s+(right|title|interest|intellectual\s+property).*(including|whether).*(prior|pre-existing|background)|irrevocably\s+transfers?\s+all\s+background\s+ip)/i,
+        remediation: "Explicitly carve out Pre-Existing / Background IP and grant only a limited license where embedded in deliverables."
+      },
+      {
+        id: "AUTO_RENEWAL_TRAP",
+        severity: "HIGH",
+        regex: /(automatically\s+renew(s|ed)?\s+for\s+(successive|additional)\s+(one|1|two|2)\s+year|unless\s+written\s+notice.*(60|90|120)\s+days\s+prior)/i,
+        remediation: "Shorten opt-out notice window to <=30 days or convert to explicit opt-in renewal."
+      },
+      {
+        id: "UNILATERAL_TERMINATION_OR_PRICE",
+        severity: "HIGH",
+        regex: /(terminate\s+(this\s+agreement\s+)?immediately\s+without\s+(cause|notice|cure)|modify\s+(fees|pricing|terms)\s+at\s+any\s+time\s+at\s+its\s+sole\s+discretion)/i,
+        remediation: "Require a 15-30 day written cure period for breach and 30+ days notice before fee changes take effect."
+      },
+      {
+        id: "BROAD_NON_COMPETE",
+        severity: "HIGH",
+        regex: /(shall\s+not\s+(directly\s+or\s+indirectly\s+)?(compete|provide\s+similar\s+services).*(24\s+months|two\s+years|worldwide|any\s+competitor))/i,
+        remediation: "Remove broad non-compete clauses for independent contractors; rely on narrow confidentiality obligations."
+      },
+      {
+        id: "ONE_SIDED_INDEMNITY",
+        severity: "MEDIUM",
+        regex: /(contractor|vendor|provider)\s+shall\s+(defend,\s+)?indemnify,\s+and\s+hold\s+harmless.*from\s+any\s+and\s+all\s+claims/i,
+        remediation: "Make indemnification mutual and tie it strictly to third-party IP infringement or gross negligence."
+      },
+      {
+        id: "DELAYED_PAYMENT_TERMS",
+        severity: "MEDIUM",
+        regex: /(net\s*(60|75|90|120)\b|within\s+(60|75|90|120)\s+days\s+of\s+(receipt|invoice))/i,
+        remediation: "Request Net-15 or Net-30 payment terms with a late-payment interest clause."
+      }
+    ];
+
+    function auditContract(text) {
+      const clauses = text.split(/\r?\n+/).map(s => s.trim()).filter(Boolean);
+      const findings = [];
+      clauses.forEach((clause, idx) => {
+        for (const rule of RULES) {
+          if (rule.regex.test(clause)) {
+            findings.push({
+              rule: rule.id,
+              severity: rule.severity,
+              paragraph: idx + 1,
+              remediation: rule.remediation
+            });
+          }
+        }
+      });
+
+      const critical = findings.filter(f => f.severity === "CRITICAL").length;
+      const high = findings.filter(f => f.severity === "HIGH").length;
+      const riskScore = Math.min(100, critical * 30 + high * 18 + (findings.length - critical - high) * 10);
+      const status = findings.length === 0 ? "LOW_RISK" : (critical > 0 ? "HIGH_RISK" : "REVIEW_NEEDED");
+
+      return {
+        status,
+        risk_score: riskScore,
+        paragraphs_scanned: clauses.length,
+        finding_count: findings.length,
+        note: "Deterministic rule-based triage (not legal advice).",
+        findings
+      };
+    }
+
+    function runAudit() {
+      const text = document.getElementById("contractText").value;
+      const box = document.getElementById("resultBox");
+      if (!text.trim()) {
+        box.className = "result-box status-fail";
+        box.textContent = "[ERROR] Please paste contract text or click Load Risky Contract Sample.";
+        return;
+      }
+      const report = auditContract(text);
+      lastReport = report;
+      const header = `[${report.status}] risk_score=${report.risk_score}/100 | paragraphs=${report.paragraphs_scanned} | findings=${report.finding_count}`;
+      if (report.findings.length === 0) {
+        box.className = "result-box status-pass";
+        box.textContent = header + "\n  No high-risk clauses matched deterministic rules. Still review business terms before signing.";
+      } else {
+        box.className = "result-box status-fail";
+        const details = report.findings.map(
+          f => `  - [${f.severity}] ${f.rule} (paragraph ${f.paragraph}): ${f.remediation}`
+        );
+        box.textContent = header + "\n" + details.join("\n");
+      }
+    }
+
+    function loadRiskySample() {
+      document.getElementById("contractText").value =
+`1. Contractor irrevocably assigns all intellectual property including all prior and pre-existing background tools used during the engagement.
+2. Provider agrees to unlimited liability and shall be liable for all indirect, incidental, and consequential damages without any cap.
+3. This Agreement shall automatically renew for successive one year terms unless written notice is received 90 days prior to expiration.
+4. Client may modify fees at any time at its sole discretion and terminate this agreement immediately without notice or cure.
+5. Invoices are payable Net 90 days from receipt; Contractor shall defend, indemnify, and hold harmless Client from any and all claims.`;
+      runAudit();
+    }
+
+    function loadCleanSample() {
+      document.getElementById("contractText").value =
+`1. Each party retains sole ownership of its Pre-Existing IP. Client receives ownership of custom deliverables upon full payment.
+2. Either party's aggregate liability under this Agreement is capped at the total fees paid during the preceding 12 months.
+3. Invoices are payable Net 15. Either party may terminate for material breach after a 15-day written cure period.`;
+      runAudit();
+    }
+
+    function downloadJsonReport() {
+      if (!lastReport) runAudit();
+      if (!lastReport) return;
+      const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "contract-risk-report.json";
+      a.click();
+    }
+  </script>
+</body>
+</html>
