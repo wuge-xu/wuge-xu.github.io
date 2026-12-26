@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f8f3">
+  <meta name="description" content="Wuge Xu’s web design and front-end work. Try FramePick, compare a calculator fix and explore a compact release panel.">
+  <meta property="og:title" content="Wuge Xu — Selected Work">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="Three independent web projects, with a working video tool and real desktop and mobile previews.">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='9' fill='%23f9f8f3'/%3E%3Cpath transform='translate(3 9) scale(.875)' d='M0 3h9l6.2 17.8L21 3h6l5.8 17.8L39 3h9L36.6 32h-7L24 16.5 18.4 32h-7Z' fill='%23fb4828'/%3E%3C/svg%3E">
+  <title>Wuge Xu — Selected Work</title>
+  <style>:root{
+  --paper:#f9f8f3;--ink:#191b17;--quiet:#50534e;--muted:#62655e;--line:#c6c8bf;
+  --accent:#ce351e;--orange:#fb4828;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper);
+  font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body,figure,p,h1,h2,table{margin:0}
+body{min-width:280px}
+svg,img{display:block}
+button,a,summary{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,summary{cursor:pointer}
+button{padding:0;border:0;background:none}
+a{text-decoration:none}
+::selection{background:#fbcdbb;color:#171610}
+:focus-visible{outline:3px solid #1d5be4;outline-offset:4px}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.up{transform:rotate(-90deg)}
+.back{transform:rotate(180deg)}
+.skip{position:fixed;top:12px;left:16px;transform:translateY(-150%);padding:12px 18px;background:var(--ink);color:white;z-index:5}
+.skip:focus{transform:none}
+.wrap{width:min(89%,1450px);margin-inline:auto}
+header,footer,nav,nav a,.signature,.eyebrow,.actions,.cta,.text-link,summary,figcaption,.views,.views button,.enlarge,.viewer-head,.viewer-foot,.viewer-head button,.viewer-foot button{display:flex;align-items:center}
+header,footer,summary,figcaption,.viewer-head,.viewer-foot{justify-content:space-between}
+header{height:clamp(74px,6vw,100px);border-bottom:1px solid var(--ink)}
+.signature{font-size:clamp(22px,1.85vw,30px);letter-spacing:-.061em;font-weight:700;gap:10px;white-space:nowrap}
+.logo{width:1.55em;height:1.1em;color:var(--orange)}
+nav{gap:clamp(24px,3.25vw,54px)}
+nav a{gap:9px;min-height:44px;font-size:clamp(14px,1.12vw,17px);letter-spacing:-.025em;font-weight:500}
+nav span{font:12px/1 var(--mono);color:var(--muted)}
+nav a:hover,.text-link:hover,.signature:hover{color:var(--accent)}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;padding:clamp(32px,2.7vw,56px) 0 clamp(36px,3vw,64px)}
+h1{font-size:clamp(78px,9.22vw,149px);font-weight:600;line-height:.88;letter-spacing:-.063em;margin-left:-.055em;white-space:nowrap}
+h1 em{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1.065em;color:var(--accent);letter-spacing:-.068em}
+.about{padding-bottom:.2em;width:30%;font-size:clamp(15px,1.26vw,21px);letter-spacing:-.029em;line-height:1.36}
+.about p:first-child{font-weight:600;margin-bottom:6px}
+.about p+p{color:var(--quiet);font-size:.91em;letter-spacing:-.015em;text-wrap:balance}
+.case{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);align-items:center;gap:clamp(36px,5.35vw,90px);border-top:1px solid var(--ink);padding:clamp(36px,3.35vw,64px) 0 clamp(42px,4.2vw,70px)}
+.copy{grid-column:2;grid-row:1;padding-bottom:24px;min-width:0}
+.showcase{grid-column:1;grid-row:1;min-width:0}
+#kits{grid-template-columns:minmax(0,1.07fr) minmax(0,1.88fr)}
+#kits .copy{grid-column:1}
+#kits .showcase{grid-column:2}
+.eyebrow{font:500 clamp(11px,.91vw,15px)/1.35 var(--mono);text-transform:uppercase;color:var(--accent);letter-spacing:.06em;gap:12px}
+.eyebrow span{display:flex;align-items:center;gap:12px}
+.eyebrow span::after{content:"";width:33px;height:1px;background:currentColor}
+h2{font-size:clamp(35px,3.65vw,62px);line-height:1;letter-spacing:-.055em;margin:clamp(18px,1.45vw,25px) 0 clamp(16px,1.55vw,26px)}
+.copy>p:not(.eyebrow),details p{font-size:clamp(16px,1.22vw,20px);letter-spacing:-.017em;line-height:1.52;color:#424641;text-wrap:pretty}
+.copy>p+p,details p+p{margin-top:12px}
+.copy>p.note{margin-top:19px;font-size:clamp(14px,1.04vw,17px);color:var(--muted);line-height:1.46}
+.actions{gap:12px clamp(16px,1.6vw,26px);flex-wrap:wrap;margin-top:clamp(23px,2vw,34px)}
+.actions.public{margin-top:6px}
+.cta,.text-link,.enlarge,.views button{font-weight:600;letter-spacing:-.024em;transition:color .15s,background-color .15s,transform .15s}
+.cta{font-size:clamp(15px,1.16vw,19px);gap:19px;padding:0 clamp(18px,1.45vw,24px);border-radius:999px;min-height:clamp(50px,3.8vw,62px);background:var(--ink);color:white}
+.cta:hover{background:var(--accent);transform:translateY(-2px)}
+.text-link{font-size:clamp(14px,1.08vw,17px);gap:7px;min-height:44px;width:max-content;max-width:100%}
+.text-link .icon{width:17px;height:17px}
+.text-link:hover{text-decoration:underline;text-underline-offset:4px}
+details{margin-top:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+summary{min-height:52px;font-size:clamp(14px,1.08vw,17px);font-weight:600;letter-spacing:-.018em;list-style:none;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary:hover,details[open] summary{color:var(--accent)}
+summary .icon{width:18px;height:18px;margin-right:5px}
+details[open] summary .icon{transform:rotate(45deg)}
+details[open]{padding-bottom:18px}
+details p{font-size:clamp(14px,1.06vw,16px);line-height:1.5}
+details .text-link{margin-top:6px}
+table{width:100%;border-collapse:collapse;text-align:left;margin:14px 0;font-size:clamp(13px,1vw,16px);letter-spacing:-.02em}
+td,th{border-bottom:1px solid var(--line);padding:8px 3px;font-variant-numeric:tabular-nums}
+td:last-child{font-weight:600;color:#1a5948}
+th{font-weight:500}
+thead th{font-weight:700}
+.visual{position:relative;isolation:isolate;aspect-ratio:1.61;overflow:hidden;display:grid;place-items:center;cursor:zoom-in;border-radius:5px}
+.visual img{height:auto;box-shadow:0 1px 2px #130e1b20,0 10px 18px -10px #17132750,0 25px 38px -22px #17132755}
+.frame{background-color:#c4bcf9}
+.frame img{position:absolute}
+.frame .desktop-shot{width:78%;left:6%;top:10%;border-radius:1.05% / 1.68%}
+.frame .phone-shot{width:21%;right:5.5%;bottom:7%;border:clamp(2px,.26vw,5px) solid #161717;outline:1px solid #3e4052;border-radius:9.3% / 4.3%;box-shadow:0 1px 5px #100b2a25,0 22px 34px -15px #13092290}
+.frame[data-mode="desktop"] .phone-shot,.frame[data-mode="mobile"] .desktop-shot{display:none}
+.frame[data-mode="desktop"] .desktop-shot{width:88%;left:6%;top:5.72%}
+.frame[data-mode="mobile"] .phone-shot{width:25.5%;right:37.25%;bottom:5.55%}
+.kits{background:#b6dccb}
+.kits>.calculator,.kits>.website{width:87.5%;border-radius:1% / 1.65%}
+.kits:not([data-mode="calculator"]) .calculator,.kits:not([data-mode="website"]) .website,.kits:not([data-mode="comparison"]) .pair{display:none}
+.pair{display:flex;align-items:center;justify-content:center;gap:7%;width:100%}
+.pair>div{width:23.5%;text-align:center}
+.pair span{display:block;font:500 clamp(11px,.95vw,15px)/1.1 var(--mono);letter-spacing:.03em;margin-bottom:6%}
+.pair img{width:100%;border-radius:5% / 2.32%}
+.desk{background:#ffd27a}
+.capture{width:40.8%;position:absolute;left:14%;top:6.4%;border-radius:2.4%/1.8%}
+.capture>img{width:100%;border-radius:inherit}
+.spot{display:none;position:absolute;left:2%;width:96%;border:2px solid #c74422;border-radius:6px;box-shadow:0 0 0 1000px #181e182e}
+.desk:not([data-mode="all"]) .spot{display:block}
+.desk[data-mode="select"] .spot{top:7%;height:18%}
+.desk[data-mode="inspect"] .spot{top:42.5%;height:43%}
+.desk[data-mode="download"] .spot{top:85.5%;height:11%}
+.annotations{position:absolute;inset:0;pointer-events:none;font:500 clamp(11px,1vw,16px)/1.1 var(--mono)}
+.annotations span{position:absolute;left:65%;display:flex;align-items:center;gap:.8em;color:#614b26;transform:translateY(-50%)}
+.annotations span::before{content:"";position:absolute;width:min(5vw,80px);height:1px;background:currentColor;right:calc(100% + .75em)}
+.annotations b{color:var(--ink);font:600 1.18em/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.023em}
+.annotations .select{top:20%}
+.annotations .inspect{top:62%}
+.annotations .download{top:86%}
+.desk[data-mode="select"] .annotations span:not(.select),.desk[data-mode="inspect"] .annotations span:not(.inspect),.desk[data-mode="download"] .annotations span:not(.download){opacity:.48}
+figcaption{gap:8px;padding-top:13px}
+.views,.enlarge{gap:4px}
+.views button,.enlarge{justify-content:center;min-height:39px;font-size:clamp(13px,1vw,16px);gap:7px}
+.views button{border-radius:99px;padding:0 clamp(13px,1.14vw,20px);font-weight:500;color:var(--quiet)}
+.views .icon,.enlarge .icon{width:17px;height:17px}
+.views button:hover{background:#191b1711}
+.views button[aria-pressed="true"]{background:var(--ink);color:white}
+.enlarge{padding:0 2px 0 10px}
+.enlarge:hover{color:var(--accent)}
+footer{border-top:1px solid var(--ink);padding:30px 0 48px}
+footer .signature{font-size:20px}
+body:has(dialog[open]){overflow:hidden}
+dialog{position:fixed;margin:auto;border:0;padding:0 18px;color:var(--paper);background:#1b1b19;width:max-content;max-width:96vw;max-height:96dvh;border-radius:10px;box-shadow:0 18px 60px #1119}
+dialog::backdrop{background:#11130fbe}
+.viewer-head,.viewer-foot{min-height:53px;gap:14px;font-size:15px;letter-spacing:-.02em}
+.viewer-head{font-weight:600}
+.viewer-head p{margin-right:auto}
+.viewer-head #zoom{flex:none;padding-inline:6px;white-space:nowrap;color:#efb59e;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.viewer-head button,.viewer-foot button{min-height:44px;min-width:44px;justify-content:center;gap:8px}
+.viewer-head button:hover,.viewer-foot button:hover{color:#efb59e}
+.viewer-body{max-width:calc(96vw - 36px);overflow:auto;text-align:center}
+.viewer-body img{display:inline-block;max-width:100%;height:auto;max-height:calc(96dvh - 112px);vertical-align:top;cursor:zoom-in}
+.viewer-body.zoom img{max-width:none;max-height:none;cursor:zoom-out}
+.viewer-body.zoom{max-height:calc(96dvh - 112px)}
+.viewer-foot span{font:13px/1 var(--mono)}
+[hidden]{display:none!important}
+@media(max-width:1190px){
+  .intro{padding:36px 0 38px}
+  .about{width:33.5%}
+  h1{font-size:8.96vw}
+  .case{gap:4vw;grid-template-columns:1.63fr 1fr}
+  #kits{grid-template-columns:1fr 1.55fr}
+  .copy{padding-bottom:0}
+  h2{font-size:3.55vw}
+  .actions{gap:8px 17px}
+  .cta{padding-inline:18px;gap:10px}
+  .copy>p:not(.eyebrow,.note){font-size:15.5px}
+  .visual{aspect-ratio:1.46}
+  .frame .desktop-shot{top:14.5%}
+  .frame .phone-shot{bottom:10%}
+  .frame[data-mode="desktop"] .desktop-shot{top:9.8%}
+  .frame[data-mode="mobile"] .phone-shot{bottom:9.8%}
+  .capture{top:10.4%}
+  .annotations .select{top:23%}
+  .annotations .download{top:82%}
+  .annotations span{gap:.5em}
+}
+@media(max-width:940px){
+  .wrap{width:90%}
+  nav{gap:18px}
+  nav a{gap:5px}
+  .intro{padding:39px 0;display:block}
+  h1{font-size:12.2vw}
+  .about{display:flex;width:auto;flex-wrap:wrap;gap:4px 20px;margin-top:22px;align-items:baseline;padding:0}
+  .about p:first-child{margin:0}
+  .case,#kits{grid-template-columns:1fr;gap:26px;padding:31px 0 44px}
+  .case .copy,#kits .copy,.case .showcase,#kits .showcase{grid-column:1;grid-row:auto}
+  .case .copy{display:contents}
+  .eyebrow{grid-row:1}
+  h2{grid-row:2;font-size:clamp(40px,6.85vw,58px);margin:-12px 0 0}
+  .case .showcase,#kits .showcase{grid-row:3}
+  #framepick .actions{grid-row:4}
+  .copy>p:not(.eyebrow,.note){font-size:17px;max-width:64ch;line-height:1.5}
+  .copy>p+p, .copy>p.note{margin-top:-15px}
+  .copy>p.note{margin-top:-8px}
+  .actions{margin-top:-6px}
+  .actions.public{margin-top:-22px}
+  details{margin-top:-5px}
+  .frame,.kits,.desk{aspect-ratio:1.61}
+  .frame .desktop-shot{top:10%}
+  .frame .phone-shot{bottom:7%}
+  .frame[data-mode="desktop"] .desktop-shot{top:5.72%}
+  .frame[data-mode="mobile"] .phone-shot{bottom:5.55%}
+  .capture{top:6.4%}
+  .annotations .select{top:20%}
+  .annotations .download{top:86%}
+  .annotations{font-size:clamp(11px,1.7vw,15px)}
+  .annotations span::before{width:7vw}
+  .views button,.enlarge{min-height:44px;font-size:14px}
+  .views button{padding-inline:16px}
+}
+@media(max-width:640px){
+  header{height:auto;display:block;padding:18px 0 4px}
+  header .signature{width:max-content}
+  nav{margin-top:7px;justify-content:space-between;gap:8px}
+  nav a{font-size:14px;letter-spacing:-.032em}
+  nav span{font-size:10px}
+  .intro{padding:31px 0 29px}
+  h1{font-size:13.35vw;letter-spacing:-.062em}
+  .about{margin-top:19px;font-size:15px;gap:2px 0;display:block}
+  .about p+p{font-size:14px;margin-top:3px}
+  .case,#kits{gap:22px;padding:28px 0 36px}
+  .eyebrow{font-size:11px;gap:9px}
+  .eyebrow span{gap:9px}
+  .eyebrow span::after{width:24px}
+  h2{font-size:clamp(34px,9.65vw,54px);margin-top:-10px}
+  .copy>p:not(.eyebrow,.note){font-size:16.5px}
+  .copy>p+p{margin-top:-11px}
+  .actions{margin-top:-1px}
+  .actions.public{margin-top:-17px}
+  .views{gap:0}
+  .views button{padding:0 13px;font-size:14px;gap:5px}
+  .enlarge{width:44px;min-width:44px;padding:0}
+  .enlarge .icon{width:21px;height:21px}
+  .enlarge span{display:none}
+  figcaption{padding-top:10px;gap:3px}
+  .visual{border-radius:4px}
+  .pair span{font-size:10px}
+  .annotations span{display:block;font-size:10px}
+  .annotations b{display:block;font-size:12px;margin-top:3px}
+  .annotations span::before{top:45%}
+  .viewer-head,.viewer-foot{font-size:14px}
+  .viewer-head{gap:4px}
+  .viewer-head #zoom{font-size:13px}
+  footer{padding:21px 0 31px}
+}
+@media(max-width:370px){
+  nav span,.views button .icon{display:none}
+  .about p+p{font-size:13px}
+  .actions{gap:8px 13px}
+  .views button{padding:0 9px;font-size:13px}
+  .cta{font-size:14px;padding:0 15px;min-height:46px;gap:6px}
+  .text-link{font-size:13px;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important}
+}
+</style>
+</head>
+<body id="top">
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 48 34"><path d="M0 3h9l6.2 17.8L21 3h6l5.8 17.8L39 3h9L36.6 32h-7L24 16.5 18.4 32h-7Z" fill="currentColor"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="wide" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="1.5"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 19h2"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to work</a>
+  <header class="wrap">
+    <a class="signature" href="#top" aria-label="Wuge Xu, back to top"><svg class="logo" aria-hidden="true"><use href="#mark"/></svg>Wuge Xu</a>
+    <nav aria-label="Projects">
+      <a href="#framepick"><span>01</span>FramePick</a>
+      <a href="#kits"><span>02</span>Engineering Kits</a>
+      <a href="#earndesk"><span>03</span>EarnDesk</a>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap">
+    <div class="intro">
+      <h1>Selected <em>Work</em></h1>
+      <div class="about">
+        <p>Web design &amp; front-end development</p>
+        <p>Independent projects built with AI assistance.</p>
+      </div>
+    </div>
+
+    <section class="case" id="framepick" aria-labelledby="frame-title">
+      <div class="copy">
+        <p class="eyebrow"><span>01</span> Product landing page</p>
+        <h2 id="frame-title">FramePick Web</h2>
+        <p>Of five frames sampled from a NASA clip, a title card scored highest for focus. FramePick chose a clear view of the droplets twelve seconds later.</p>
+        <p>A draggable divider puts both shots side by side. On a phone, the comparison moves below the headline to give the slider more room.</p>
+        <div class="actions">
+          <a class="cta" href="framepick.html">Try FramePick <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="text-link" href="framepick.html#review">Review all five frames <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <details>
+          <summary>How the sample was checked <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+          <p>The title at 00:06 scored 451.54 for focus. The droplets at 00:18 scored 154.91. A local model checked two frames and picked the droplets. The page replays that run.</p>
+          <p>New clips stay on the device. The editor ranks frames by edge detail. The sample JPEG downloaded from the page matches the original file byte for byte.</p>
+          <a class="text-link" href="framepick.html#about">Footage and credits <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </details>
+      </div>
+      <figure class="showcase">
+        <div class="visual frame" data-mode="both">
+          <img class="desktop-shot" width="1440" height="900" src="images/frame-wide.png" alt="FramePick desktop page with the title card and the selected droplets in a split view." data-label="FramePick Web · Desktop">
+          <img class="phone-shot" width="390" height="844" src="images/frame-phone.png" alt="FramePick at 390 pixels with the controls below the full-width comparison." data-label="FramePick Web · Mobile">
+        </div>
+        <figcaption>
+          <div class="views" role="group" aria-label="FramePick screenshots">
+            <button data-view="both" aria-pressed="true">Both</button>
+            <button data-view="desktop" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#wide"/></svg>Desktop</button>
+            <button data-view="mobile" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#phone"/></svg>Mobile</button>
+          </div>
+          <button class="enlarge" aria-label="Enlarge FramePick screenshots"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg><span>Enlarge</span></button>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="case" id="kits" aria-labelledby="kits-title">
+      <div class="copy">
+        <p class="eyebrow"><span>02</span> Website refinement</p>
+        <h2 id="kits-title">Engineering Kits</h2>
+        <p>On a phone, the menu covered section titles. In the latency calculator, changing the inputs could still leave an old result in the exported file.</p>
+        <p>The menu now wraps and scrolls away. The calculator recomputes the report on every download and flags invalid entries before creating a file.</p>
+        <details>
+          <summary>Compare the test results <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+          <p>Load the healthy sample, paste <code>1200,1500</code> and download without pressing Compute. The target is 800 ms.</p>
+          <table>
+            <thead><tr><th scope="col">Check</th><th scope="col">Original</th><th scope="col">Revision</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Exported P95</th><td>480 ms</td><td>1,500 ms</td></tr>
+              <tr><th scope="row">SLA result</th><td>Pass</td><td>Fail</td></tr>
+              <tr><th scope="row">Invalid input</th><td>Old file</td><td>No file</td></tr>
+              <tr><th scope="row">800.04 ms</th><td>800 ms</td><td>800.04 ms</td></tr>
+              <tr><th scope="row">390 px page</th><td>396 px</td><td>390 px</td></tr>
+            </tbody>
+          </table>
+          <p>The original passed 19 of 65 browser checks. The revision passed all 65 in Chrome, including layout checks at five widths.</p>
+        </details>
+        <p class="note">The fix is live. A fresh download from the public calculator matched the tested report byte for byte.</p>
+        <div class="actions public">
+          <a class="text-link" href="https://wuge-xu.github.io/" rel="noreferrer">Public website <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+          <a class="text-link" href="https://wuge-xu.github.io/latency-calc.html" rel="noreferrer">Public calculator <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+      </div>
+      <figure class="showcase">
+        <div class="visual kits" data-mode="calculator">
+          <img class="calculator" width="1440" height="876" src="images/kits-report.png" alt="Revised calculator showing the built-in healthy sample with a P95 of 480 ms." data-label="Engineering Kits · Healthy sample">
+          <img class="website" width="1440" height="804" src="images/kits-home.png" alt="Revised Engineering Kits homepage with padded browser tool cards." data-label="Engineering Kits · Revised home">
+          <div class="pair">
+            <div><span>Before</span><img width="390" height="844" src="images/kits-before.png" alt="The original navigation hides the heading after jumping to Free Tools at 390 pixels." data-label="Engineering Kits · Before"></div>
+            <div><span>After</span><img width="390" height="844" src="images/kits-after.png" alt="The revised mobile page shows the Free Tools heading and inset controls." data-label="Engineering Kits · After"></div>
+          </div>
+        </div>
+        <figcaption>
+          <div class="views" role="group" aria-label="Engineering Kits screenshots">
+            <button data-view="calculator" aria-pressed="true">Calculator</button>
+            <button data-view="website" aria-pressed="false">Home</button>
+            <button data-view="comparison" aria-pressed="false">Mobile fix</button>
+          </div>
+          <button class="enlarge" aria-label="Enlarge Engineering Kits screenshots"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg><span>Enlarge</span></button>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="case" id="earndesk" aria-labelledby="desk-title">
+      <div class="copy">
+        <p class="eyebrow"><span>03</span> Embedded interface</p>
+        <h2 id="desk-title">EarnDesk MCP</h2>
+        <p>This early test shows four projects in one chat panel. The release picker stays in view while the preview and file options change underneath it.</p>
+        <p>The panel separates opening a demo from downloading a ZIP. A file name, size and checksum help identify the package before it leaves the panel.</p>
+        <details>
+          <summary>What was tested locally <svg class="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
+          <p>A local test used the Antigravity CLI to list releases and prepare a FramePick package. The screenshot shows the English panel in a test host with PolicyGuard selected.</p>
+        </details>
+        <p class="note">EarnDesk runs locally and is unlisted. This link opens an earlier public version of the demo pictured here.</p>
+        <div class="actions public">
+          <a class="text-link" href="https://wuge-xu.github.io/policyguard-desk/" rel="noreferrer">Open PolicyGuard Desk <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+      </div>
+      <figure class="showcase">
+        <div class="visual desk" data-mode="all">
+          <div class="capture">
+            <img width="644" height="854" src="images/desk-panel.png" alt="English EarnDesk test panel, with four releases, a PolicyGuard preview and separate demo and ZIP actions." data-label="EarnDesk MCP · Test panel">
+            <div class="spot" aria-hidden="true"></div>
+          </div>
+          <div class="annotations" aria-hidden="true">
+            <span class="select">01 <b>Project picker</b></span>
+            <span class="inspect">02 <b>Preview</b></span>
+            <span class="download">03 <b>File actions</b></span>
+          </div>
+        </div>
+        <figcaption>
+          <div class="views" role="group" aria-label="Highlight parts of the panel">
+            <button data-view="all" aria-pressed="true">All</button>
+            <button data-view="select" aria-pressed="false">Picker</button>
+            <button data-view="inspect" aria-pressed="false">Preview</button>
+            <button data-view="download" aria-pressed="false">Files</button>
+          </div>
+          <button class="enlarge" aria-label="Enlarge EarnDesk screenshot"><svg class="icon" aria-hidden="true"><use href="#expand"/></svg><span>Enlarge</span></button>
+        </figcaption>
+      </figure>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span class="signature"><svg class="logo" aria-hidden="true"><use href="#mark"/></svg>Wuge Xu</span>
+    <a class="text-link" href="#top">Back to top <svg class="icon up" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </footer>
+
+  <dialog aria-labelledby="viewer-title">
+    <div class="viewer-head">
+      <p id="viewer-title" aria-live="polite"></p>
+      <button id="zoom">Actual size</button>
+      <button id="dismiss" aria-label="Close screenshot" autofocus><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div class="viewer-body"><img alt=""></div>
+    <div class="viewer-foot">
+      <button id="previous"><svg class="icon back" aria-hidden="true"><use href="#arrow"/></svg>Previous</button>
+      <span id="position"></span>
+      <button id="next">Next<svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+  </dialog>
+  <script>(() => {
+  "use strict";
+  const dialog = document.querySelector("dialog");
+  const body = dialog.querySelector(".viewer-body");
+  const picture = body.querySelector("img");
+  const heading = dialog.querySelector("#viewer-title");
+  const counter = dialog.querySelector("#position");
+  const zoomButton = dialog.querySelector("#zoom");
+  let slides = [];
+  let current = 0;
+  let opener;
+
+  function drawSlide(index) {
+    current = (index + slides.length) % slides.length;
+    const shot = slides[current];
+    body.classList.remove("zoom");
+    zoomButton.textContent = "Actual size";
+    picture.src = shot.src;
+    picture.alt = shot.alt;
+    heading.textContent = shot.dataset.label;
+    counter.textContent = (current + 1) + " / " + slides.length;
+    dialog.querySelector(".viewer-foot").hidden = slides.length === 1;
+    body.scrollTo(0, 0);
+  }
+
+  function zoom() {
+    zoomButton.textContent = body.classList.toggle("zoom") ? "Fit to screen" : "Actual size";
+    body.scrollTo(0, 0);
+  }
+
+  zoomButton.addEventListener("click", zoom);
+  picture.addEventListener("click", zoom);
+  picture.tabIndex = 0;
+  picture.setAttribute("aria-description", "Press enter to switch between fit and original size.");
+  picture.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      zoom();
+    }
+  });
+  dialog.querySelector("#dismiss").addEventListener("click", () => dialog.close());
+  dialog.querySelector("#previous").addEventListener("click", () => drawSlide(current - 1));
+  dialog.querySelector("#next").addEventListener("click", () => drawSlide(current + 1));
+  dialog.addEventListener("keydown", event => {
+    if (body.classList.contains("zoom")) return;
+    if (event.key === "ArrowRight") drawSlide(current + 1);
+    if (event.key === "ArrowLeft") drawSlide(current - 1);
+  });
+  dialog.addEventListener("click", event => {
+    const r = dialog.getBoundingClientRect();
+    if (event.target === dialog && (event.clientX < r.left || event.clientX > r.right ||
+        event.clientY < r.top || event.clientY > r.bottom)) dialog.close();
+  });
+  dialog.addEventListener("close", () => opener?.focus({preventScroll: true}));
+
+  document.querySelectorAll(".showcase").forEach(figure => {
+    const visual = figure.querySelector(".visual");
+    const enlarge = figure.querySelector(".enlarge");
+    const buttons = [...figure.querySelectorAll("[data-view]")];
+    const shots = [...visual.querySelectorAll("img")];
+    function select(button) {
+      visual.dataset.mode = button.dataset.view;
+      buttons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+    }
+    buttons.forEach((button, i) => {
+      button.addEventListener("click", () => select(button));
+      button.addEventListener("keydown", event => {
+        const direction = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+        if (!direction) return;
+        event.preventDefault();
+        const next = buttons[(i + direction + buttons.length) % buttons.length];
+        select(next);
+        next.focus();
+      });
+    });
+
+    function show(event) {
+      opener = enlarge;
+      slides = shots;
+      const first = shots.includes(event.target) ? event.target : shots.find(shot => shot.offsetWidth > 0);
+      drawSlide(shots.indexOf(first));
+      dialog.showModal();
+    }
+    enlarge.addEventListener("click", show);
+    visual.addEventListener("click", show);
+  });
+})();
+</script>
+</body>
+</html>
